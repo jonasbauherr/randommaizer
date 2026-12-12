@@ -2,17 +2,23 @@ package space.randomloot;
 
 import net.fabricmc.api.ModInitializer;
 
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTabOutput;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 public class LootRedommaitier implements ModInitializer {
@@ -26,6 +32,8 @@ public class LootRedommaitier implements ModInitializer {
 	public static ArrayList<ItemStack> ITEMS = null;
 	public static Random RANDOM = new Random();
 
+	public static ArrayList<ItemStack> FORBIDDEN_ITEMS = new ArrayList<>();
+
 	@Override
 	public void onInitialize() {
 		// This code runs as soon as Minecraft is in a mod-load-ready state.
@@ -37,6 +45,12 @@ public class LootRedommaitier implements ModInitializer {
 			drops.clear();
 			drops.add(getRandomItem());
 		});
+
+		LOGGER.info("Preparing OP Tab Collection");
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register( fabricCreativeModeTabOutput -> {
+			LOGGER.info("Collecting OP Tab Items");
+			FORBIDDEN_ITEMS.addAll(fabricCreativeModeTabOutput.getDisplayStacks());
+		});
 	}
 
 	public static ItemStack getRandomItem() {
@@ -45,6 +59,9 @@ public class LootRedommaitier implements ModInitializer {
 			BuiltInRegistries.ITEM.forEach(item -> {
 				ITEMS.add(item.getDefaultInstance());
 			});
+
+			ITEMS.removeAll(FORBIDDEN_ITEMS);
+			LOGGER.info(FORBIDDEN_ITEMS.toString());
 		}
 
 		int index = RANDOM.nextInt(0, ITEMS.size() - 1);
